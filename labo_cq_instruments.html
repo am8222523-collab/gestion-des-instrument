@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GESTION INSTRUMENTS — LCQ</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f1ec;
+    --surface: #ffffff;
+    --surface2: #f9f7f4;
+    --border: #e2ddd6;
+    --text: #1a1814;
+    --text-muted: #7a7469;
+    --accent: #2563b0;
+    --accent-light: #dbeafe;
+    --green: #16a34a;
+    --green-light: #dcfce7;
+    --amber: #d97706;
+    --amber-light: #fef3c7;
+    --red: #dc2626;
+    --red-light: #fee2e2;
+    --purple: #7c3aed;
+    --purple-light: #ede9fe;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* ─── LAYOUT ─── */
+  .app { display: flex; min-height: 100vh; }
+
+  /* ─── SIDEBAR ─── */
+  .sidebar {
+    width: 240px;
+    background: var(--text);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0;
+    height: 100vh;
+    z-index: 100;
+    padding: 0;
+  }
+  .sidebar-logo {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .sidebar-logo .lab-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    letter-spacing: 0.02em;
+    color: #fff;
+    line-height: 1.2;
+  }
+  .sidebar-logo .lab-sub {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.45);
+    margin-top: 4px;
+  }
+  .sidebar-nav { flex: 1; padding: 16px 0; overflow-y: auto; }
+  .nav-section {
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+    padding: 12px 20px 6px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    color: rgba(255,255,255,0.65);
+    cursor: pointer;
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .nav-item:hover { color: #fff; background: rgba(255,255,255,0.06); }
+  .nav-item.active {
+    color: #fff;
+    background: rgba(255,255,255,0.1);
+    border-left-color: #60a5fa;
+  }
+  .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+  .nav-badge {
+    margin-left: auto;
+    background: var(--red);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 10px;
+    min-width: 18px;
+    text-align: center;
+  }
+  .sidebar-footer {
+    padding: 16px 20px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    font-size: 11px;
+    color: rgba(255,255,255,0.35);
+  }
+
+  /* ─── MAIN ─── */
+  .main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; }
+
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .topbar-title {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .topbar-actions { display: flex; gap: 10px; align-items: center; }
+  .topbar-user {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .user-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .role-badge {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+  .role-supervisor { background: var(--purple-light); color: var(--purple); }
+  .role-technician { background: var(--accent-light); color: var(--accent); }
+
+  .content { padding: 28px 32px; flex: 1; }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--surface2); }
+  .btn-danger { background: var(--red); color: #fff; }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-success { background: var(--green); color: #fff; }
+  .btn-success:hover { background: #15803d; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+  }
+  .card-header {
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .card-body { padding: 20px 22px; }
+
+  /* ─── STATS GRID ─── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .stat-card.blue::before { background: var(--accent); }
+  .stat-card.green::before { background: var(--green); }
+  .stat-card.amber::before { background: var(--amber); }
+  .stat-card.red::before { background: var(--red); }
+
+  .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 600; }
+  .stat-value { font-size: 36px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+  .stat-sub { font-size: 11px; color: var(--text-muted); }
+
+  /* ─── TABLE ─── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    text-align: left;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+  .code-cell { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--accent); font-weight: 500; }
+
+  /* ─── BADGES ─── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-green { background: var(--green-light); color: var(--green); }
+  .badge-amber { background: var(--amber-light); color: var(--amber); }
+  .badge-red { background: var(--red-light); color: var(--red); }
+  .badge-blue { background: var(--accent-light); color: var(--accent); }
+  .badge-purple { background: var(--purple-light); color: var(--purple); }
+  .badge-gray { background: #f3f4f6; color: #6b7280; }
+
+  /* ─── CALENDAR GRID ─── */
+  .cal-grid {
+    display: grid;
+    grid-template-columns: 200px repeat(12, 1fr);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    font-size: 12px;
+  }
+  .cal-header-cell {
+    background: var(--surface2);
+    padding: 8px 4px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .cal-header-cell:last-child { border-right: none; }
+  .cal-row-name {
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .cal-row-name:hover { background: var(--accent-light); }
+  .cal-cell {
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    cursor: pointer;
+    transition: background 0.1s;
+    min-height: 36px;
+    position: relative;
+  }
+  .cal-cell:last-child { border-right: none; }
+  .cal-cell:hover { background: #f0f9ff; }
+  .cal-cell.current-month { background: #eff6ff; }
+
+  .cal-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .cal-dot:hover { transform: scale(1.2); }
+  .dot-annual { background: var(--accent-light); color: var(--accent); font-size: 14px; }
+  .dot-semi { background: #fce7f3; color: #be185d; font-size: 14px; }
+  .dot-oqpq { background: var(--purple-light); color: var(--purple); font-size: 14px; }
+  .dot-done { background: var(--green-light); color: var(--green); font-size: 14px; }
+  .dot-pending { background: var(--amber-light); color: var(--amber); font-size: 14px; }
+  .dot-missing { background: var(--red-light); color: var(--red); font-size: 14px; }
+
+  /* ─── FORM ─── */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-label { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .form-input, .form-select, .form-textarea {
+    padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    background: var(--surface);
+    color: var(--text);
+    transition: border-color 0.15s;
+    outline: none;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+  .form-textarea { resize: vertical; min-height: 80px; }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+    width: 100%;
+    max-width: 640px;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: modalIn 0.2s ease;
+  }
+  .modal-lg { max-width: 800px; }
+  @keyframes modalIn { from { opacity: 0; transform: scale(0.96) translateY(10px); } to { opacity: 1; transform: none; } }
+  .modal-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-title { font-size: 16px; font-weight: 700; }
+  .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-muted); padding: 4px; line-height: 1; }
+  .modal-body { padding: 24px; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+
+  /* ─── TOAST ─── */
+  .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+  .toast {
+    background: var(--text);
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    animation: toastIn 0.25s ease;
+    max-width: 320px;
+  }
+  .toast.success { background: var(--green); }
+  .toast.error { background: var(--red); }
+  .toast.warning { background: var(--amber); }
+  @keyframes toastIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
+
+  /* ─── ALERTS ─── */
+  .alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .alert-warning { background: var(--amber-light); color: #92400e; border: 1px solid #fcd34d; }
+  .alert-danger { background: var(--red-light); color: #991b1b; border: 1px solid #fca5a5; }
+  .alert-info { background: var(--accent-light); color: #1e40af; border: 1px solid #93c5fd; }
+
+  /* ─── SEARCH BAR ─── */
+  .search-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-bar input {
+    padding: 8px 12px 8px 36px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    background: var(--surface2);
+    color: var(--text);
+    width: 220px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-bar input:focus { border-color: var(--accent); background: var(--surface); }
+  .search-icon { position: absolute; left: 10px; color: var(--text-muted); font-size: 15px; }
+
+  /* ─── TABS ─── */
+  .tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin-bottom: 24px; }
+  .tab {
+    padding: 10px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text-muted);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ─── PAGE SECTIONS ─── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ─── FILTERS ─── */
+  .filters { display: flex; gap: 10px; margin-bottom: 16px; align-items: center; flex-wrap: wrap; }
+  .filter-select {
+    padding: 7px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    outline: none;
+  }
+
+  /* ─── DETAIL PANEL ─── */
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .detail-item { }
+  .detail-item-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 4px; }
+  .detail-item-value { font-size: 14px; font-weight: 500; }
+
+  /* ─── PROGRESS BAR ─── */
+  .progress-bar-wrap { background: var(--border); border-radius: 4px; height: 6px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="lab-name">Labo CQ</div>
+      <div class="lab-sub">Gestion des Instruments</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Principal</div>
+      <div class="nav-item active" onclick="navigate('dashboard')">
+        <span class="nav-icon">📊</span> Tableau de bord
+      </div>
+      <div class="nav-section">Instruments</div>
+      <div class="nav-item" onclick="navigate('inventaire')">
+        <span class="nav-icon">🔬</span> Inventaire
+      </div>
+      <div class="nav-item" onclick="navigate('statut')">
+        <span class="nav-icon">✅</span> Statut Métrologique
+      </div>
+      <div class="nav-section">Planification</div>
+      <div class="nav-item" onclick="navigate('calendrier')">
+        <span class="nav-icon">📅</span> Plan d'Étalonnage
+      </div>
+      <div class="nav-item" onclick="navigate('interventions')">
+        <span class="nav-icon">📋</span> Interventions
+      </div>
+      <div class="nav-section">Rapports</div>
+      <div class="nav-item" onclick="navigate('rapports')">
+        <span class="nav-icon">📈</span> Rapports &amp; Alertes
+        <span class="nav-badge" id="alertBadge">0</span>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div style="margin-bottom:4px">Année 2025–2026</div>
+      <div>v2.0 — LCQ Pharma</div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-title" id="pageTitle">Tableau de Bord</div>
+      <div class="topbar-actions">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <label style="font-size:12px;color:var(--text-muted);font-weight:600;">Rôle :</label>
+          <select class="filter-select" id="roleSelect" onchange="changeRole(this.value)">
+            <option value="superviseur">👔 Superviseur</option>
+            <option value="technicien">🔬 Technicien</option>
+          </select>
+        </div>
+        <div class="topbar-user">
+          <div class="user-avatar" id="userAvatar">S</div>
+          <span id="userName">Superviseur</span>
+          <span class="role-badge role-supervisor" id="roleBadge">SUPERVISEUR</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTENT AREA -->
+    <div class="content">
+
+      <!-- ════ DASHBOARD ════ -->
+      <div id="page-dashboard" class="page active">
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <!-- Alertes -->
+        <div id="alertsSection" style="margin-bottom:24px;"></div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+          <!-- Prochains étalonnages -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">📅 Prochains Étalonnages</div>
+            </div>
+            <div class="card-body" style="padding:0;">
+              <div id="upcomingList" class="table-wrap"></div>
+            </div>
+          </div>
+          <!-- Interventions récentes -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">📋 Interventions Récentes</div>
+            </div>
+            <div class="card-body" style="padding:0;">
+              <div id="recentInterventions" class="table-wrap"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Répartition par salle -->
+        <div class="card" style="margin-top:20px;">
+          <div class="card-header"><div class="card-title">🗺️ Répartition par Salle</div></div>
+          <div class="card-body">
+            <div id="salleStats" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════ INVENTAIRE ════ -->
+      <div id="page-inventaire" class="page">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+          <div>
+            <h2 style="font-size:20px;font-weight:700;">Inventaire des Instruments</h2>
+            <p style="color:var(--text-muted);font-size:13px;margin-top:2px;" id="inventaireCount">—</p>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <div class="search-bar">
+              <span class="search-icon">🔍</span>
+              <input type="text" placeholder="Rechercher…" oninput="filterInventaire(this.value)" id="searchInv">
+            </div>
+            <select class="filter-select" onchange="filterInventaireSalle(this.value)" id="filtreSalle">
+              <option value="">Toutes les salles</option>
+            </select>
+            <button class="btn btn-primary" onclick="openModalAddInstrument()" id="btnAddInstrument">+ Ajouter instrument</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrap" id="inventaireTable"></div>
+        </div>
+      </div>
+
+      <!-- ════ STATUT MÉTROLOGIQUE ════ -->
+      <div id="page-statut" class="page">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+          <div>
+            <h2 style="font-size:20px;font-weight:700;">Statut Métrologique</h2>
+            <p style="color:var(--text-muted);font-size:13px;margin-top:2px;">Certificats, dates et conformité</p>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <div class="search-bar">
+              <span class="search-icon">🔍</span>
+              <input type="text" placeholder="Rechercher…" oninput="filterStatut(this.value)">
+            </div>
+            <button class="btn btn-primary" onclick="openModalAddStatut()">+ Ajouter statut</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrap" id="statutTable"></div>
+        </div>
+      </div>
+
+      <!-- ════ CALENDRIER ════ -->
+      <div id="page-calendrier" class="page">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+          <div>
+            <h2 style="font-size:20px;font-weight:700;">Plan Annuel d'Étalonnage 2025</h2>
+            <p style="color:var(--text-muted);font-size:13px;margin-top:2px;">Cliquer sur une cellule pour modifier le statut</p>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <span style="font-size:11px;color:var(--text-muted);font-weight:600;">LÉGENDE :</span>
+              <span class="badge badge-blue">● Annuel</span>
+              <span style="background:#fce7f3;color:#be185d;" class="badge">● Semestriel</span>
+              <span class="badge badge-purple">○ OQ/PQ</span>
+              <span class="badge badge-green">✓ Réalisé</span>
+              <span class="badge badge-amber">⚠ En attente</span>
+              <span class="badge badge-red">✗ Non réalisé</span>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="overflow:auto;">
+          <div style="padding:16px;overflow:auto;">
+            <div id="calendrierGrid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════ INTERVENTIONS ════ -->
+      <div id="page-interventions" class="page">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+          <div>
+            <h2 style="font-size:20px;font-weight:700;">Journal des Interventions</h2>
+            <p style="color:var(--text-muted);font-size:13px;margin-top:2px;">Étalonnages, qualifications et maintenances</p>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <select class="filter-select" onchange="filterInterventionsType(this.value)">
+              <option value="">Tous types</option>
+              <option value="étalonnage">Étalonnage</option>
+              <option value="qualification">Qualification</option>
+              <option value="maintenance">Maintenance</option>
+            </select>
+            <select class="filter-select" onchange="filterInterventionsResult(this.value)">
+              <option value="">Tous résultats</option>
+              <option value="CONFORME">Conforme</option>
+              <option value="EN COURS">En cours</option>
+              <option value="NON CONFORME">Non conforme</option>
+            </select>
+            <button class="btn btn-primary" onclick="openModalAddIntervention()">+ Nouvelle intervention</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrap" id="interventionsTable"></div>
+        </div>
+      </div>
+
+      <!-- ════ RAPPORTS ════ -->
+      <div id="page-rapports" class="page">
+        <div style="margin-bottom:20px;">
+          <h2 style="font-size:20px;font-weight:700;">Rapports &amp; Alertes</h2>
+          <p style="color:var(--text-muted);font-size:13px;margin-top:2px;">Suivi de conformité et indicateurs clés</p>
+        </div>
+
+        <div id="rapportAlertes" style="margin-bottom:24px;"></div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+          <div class="card">
+            <div class="card-header"><div class="card-title">📊 Taux de Conformité par Salle</div></div>
+            <div class="card-body" id="conformiteSalle"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">📅 Étalonnages par Mois</div></div>
+            <div class="card-body" id="etal_mois"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🔖 Instruments avec VI Requise</div>
+          </div>
+          <div class="table-wrap" id="viRequiseTable"></div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </main>
+</div>
+
+<!-- ─── MODALS ─── -->
+
+<!-- Add/Edit Instrument -->
+<div class="modal-overlay" id="modalInstrument">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalInstrumentTitle">Ajouter un instrument</div>
+      <button class="modal-close" onclick="closeModal('modalInstrument')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Code COD *</label>
+          <input class="form-input" id="inp_code" placeholder="ex: COD 0001">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Désignation *</label>
+          <input class="form-input" id="inp_designation" placeholder="ex: Balance analytique">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Localisation</label>
+          <input class="form-input" id="inp_localisation" placeholder="ex: Salle PC 01">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Périodicité Étalonnage</label>
+          <select class="form-select" id="inp_periodicite">
+            <option>Annuelle</option>
+            <option>Annuelle + VI</option>
+            <option>Semestrielle</option>
+            <option>Semestrielle + VI</option>
+            <option>Annuelle OQ/PQ</option>
+            <option>Annuelle OQ</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Prestataire</label>
+          <input class="form-input" id="inp_prestataire" placeholder="ex: QualityPlus">
+        </div>
+        <div class="form-group">
+          <label class="form-label">VI Requise ?</label>
+          <select class="form-select" id="inp_vi">
+            <option value="NON">NON</option>
+            <option value="OUI">OUI</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Remarques</label>
+          <textarea class="form-textarea" id="inp_remarques" placeholder="Observations, procédures spéciales…"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modalInstrument')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveInstrument()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Statut -->
+<div class="modal-overlay" id="modalStatut">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalStatutTitle">Statut Métrologique</div>
+      <button class="modal-close" onclick="closeModal('modalStatut')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Code COD *</label>
+          <select class="form-select" id="stat_code">
+            <option value="">-- Sélectionner --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Statut</label>
+          <select class="form-select" id="stat_statut">
+            <option>conforme</option>
+            <option>non conforme</option>
+            <option>en attente</option>
+            <option>hors service</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Date Dernier Étalonnage</label>
+          <input type="date" class="form-input" id="stat_dateD">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Date Prochain Étalonnage</label>
+          <input type="date" class="form-input" id="stat_dateP">
+        </div>
+        <div class="form-group">
+          <label class="form-label">N° Certificat</label>
+          <input class="form-input" id="stat_cert" placeholder="ex: B004-A051-25">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Organisme</label>
+          <input class="form-input" id="stat_org" placeholder="ex: QualiPlus">
+        </div>
+        <div class="form-group">
+          <label class="form-label">VI Requise ?</label>
+          <select class="form-select" id="stat_vi">
+            <option value="NON">NON</option>
+            <option value="OUI">OUI</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modalStatut')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveStatut()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Intervention -->
+<div class="modal-overlay" id="modalIntervention">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalInterventionTitle">Nouvelle Intervention</div>
+      <button class="modal-close" onclick="closeModal('modalIntervention')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Code Instrument *</label>
+          <select class="form-select" id="int_code">
+            <option value="">-- Sélectionner --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Type d'Intervention *</label>
+          <select class="form-select" id="int_type">
+            <option>étalonnage</option>
+            <option>qualification</option>
+            <option>maintenance</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Date d'Intervention</label>
+          <input type="date" class="form-input" id="int_date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Date Planifiée</label>
+          <input type="date" class="form-input" id="int_datePlan">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Résultat</label>
+          <select class="form-select" id="int_result">
+            <option value="">-- En attente --</option>
+            <option>CONFORME</option>
+            <option>EN COURS</option>
+            <option>NON CONFORME</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Dans les Délais ?</label>
+          <select class="form-select" id="int_delais">
+            <option value="">--</option>
+            <option>OUI</option>
+            <option>NON</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Observations / Actions</label>
+          <textarea class="form-textarea" id="int_obs" placeholder="Observations, actions correctives…"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modalIntervention')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveIntervention()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Instrument Detail -->
+<div class="modal-overlay" id="modalDetail">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <div class="modal-title" id="detailTitle">Détail Instrument</div>
+      <button class="modal-close" onclick="closeModal('modalDetail')">✕</button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modalDetail')">Fermer</button>
+      <button class="btn btn-primary" id="detailEditBtn">✏️ Modifier</button>
+    </div>
+  </div>
+</div>
+
+<!-- Calendar Cell Edit -->
+<div class="modal-overlay" id="modalCal">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-header">
+      <div class="modal-title" id="calModalTitle">Modifier le statut</div>
+      <button class="modal-close" onclick="closeModal('modalCal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group" style="margin-bottom:16px;">
+        <label class="form-label">Statut d'étalonnage</label>
+        <select class="form-select" id="calStatus" style="width:100%;">
+          <option value="">— Aucun —</option>
+          <option value="●">● Étalonnage annuel planifié</option>
+          <option value="●semi">● Étalonnage semestriel</option>
+          <option value="○">○ OQ/PQ</option>
+          <option value="✓">✓ Réalisé</option>
+          <option value="⚠">⚠ En attente</option>
+          <option value="✗">✗ Non réalisé</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date exacte (optionnel)</label>
+        <input type="date" class="form-input" id="calDate" style="width:100%;">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modalCal')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveCalCell()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// DATA — Pré-chargé depuis vos fichiers Excel
+// ═══════════════════════════════════════════════════════════════
+
+let DB = {
+  instruments: [],
+  statuts: [],
+  interventions: [],
+  calendrier: {}
+};
+
+let editingId = null;
+let currentCalCell = null;
+let currentRole = 'superviseur';
+let activeFilters = { inv_search: '', inv_salle: '', stat_search: '', int_type: '', int_result: '' };
+
+// ─── INITIAL DATA ───
+const initInstruments = [
+  { id: 1, code: 'COD 0741', designation: 'Conductivimètre S30 Seven Easy', localisation: 'Salle PC 01', periodicite: 'Annuelle + VI', prestataire: 'QualityPlus', vi: 'OUI', remarques: 'Vérification solution étalon avant usage' },
+  { id: 2, code: 'COD 0756', designation: 'Hotte chimie PC 01', localisation: 'Salle PC 01', periodicite: 'Annuelle', prestataire: 'QualityPlus', vi: 'NON', remarques: 'Contrôle flux air mensuel' },
+  { id: 3, code: 'COD 0885', designation: 'Étuve de séchage Memmert', localisation: 'Salle PC 01', periodicite: 'Annuelle', prestataire: 'QualityPlus', vi: 'NON', remarques: '' },
+  { id: 4, code: 'COD 1006', designation: 'Thermohygromètre salle PC 01', localisation: 'Salle PC 01', periodicite: 'Annuelle', prestataire: 'QualityPlus', vi: 'NON', remarques: 'Comparaison périodique avec étalon référence' },
+  { id: 5, code: 'COD 0911', designation: 'Thermomètres (×2)', localisation: 'Salle PC 01', periodicite: 'Annuelle', prestataire: 'QualityPlus', vi: 'NON', remarques: 'Vérification avec thermomètre étalonné' },
+  { id: 6, code: 'COD 0954', designation: 'Pied à coulisse', localisation: 'Salle PC 01', periodicite: 'Annuelle', prestataire: 'QualityPlus', vi: 'NON', remarques: 'Vérification avec cales étalons' },
+  { id: 7, code: 'COD 0999', designation: 'pH-mètre P611', localisation: 'Salle PC 01', periodicite: 'Annuelle + VI', prestataire: 'QualityPlus / Technicien CQ', vi: 'OUI', remarques: 'VI obligatoire avant chaque série' },
+  { id: 8, code: 'COD 1002', designation: 'Appareil point de fusion MPM-H3', localisation: 'Salle PC 02', periodicite: 'Annuelle', prestataire: 'QualityPlus', vi: 'NON', remarques: '' },
+  { id: 9, code: 'COD 0757', designation: 'HPLC 2050C', localisation: 'Salle PC 02', periodicite: 'Annuelle OQ/PQ', prestataire: 'QualityPlus / Qualification interne', vi: 'NON', remarques: 'OQ/PQ annuelle + SST avant séquence' },
+  { id: 10, code: 'COD 0889', designation: 'HPLC Shimadzu 20AT', localisation: 'Salle PC 02', periodicite: 'Annuelle OQ/PQ', prestataire: 'QualityPlus / Qualification interne', vi: 'NON', remarques: 'OQ/PQ annuelle + SST avant séquence' },
+  { id: 11, code: 'COD 0964', designation: 'Chauffe-colonne', localisation: 'Salle PC 02', periodicite: 'Annuelle', prestataire: 'QualityPlus', vi: 'NON', remarques: 'Comparaison sonde étalon' },
+  { id: 12, code: 'COD 1001', designation: 'Four à moufle ELF 1100', localisation: 'Salle PC 02', periodicite: 'Annuelle', prestataire: 'QualityPlus', vi: 'NON', remarques: '' },
+  { id: 13, code: 'COD 1010', designation: 'Hotte chimie (four à moufle)', localisation: 'Salle PC 02', periodicite: 'Annuelle', prestataire: 'QualityPlus', vi: 'NON', remarques: 'Contrôle flux mensuel' },
+  { id: 14, code: 'COD 1031', designation: 'Thermohygromètre salle PC 02', localisation: 'Salle PC 02', periodicite: 'Annuelle', prestataire: 'QualityPlus', vi: 'NON', remarques: '' },
+  { id: 15, code: 'COD 0859', designation: 'Enceinte climatique Memmert (TR)', localisation: 'Salle Stabilité', periodicite: 'Annuelle', prestataire: 'QualityPlus', vi: 'NON', remarques: 'Enregistrement continu' },
+  { id: 16, code: 'COD 0754', designation: 'Enceinte climatique Memmert (TA)', localisation: 'Salle Stabilité', periodicite: 'Annuelle', prestataire: 'QualityPlus', vi: 'NON', remarques: 'Enregistrement continu' },
+  { id: 17, code: 'COD 1049', designation: 'Thermohygromètre salle stabilité', localisation: 'Salle Stabilité', periodicite: 'Annuelle', prestataire: 'QualityPlus', vi: 'NON', remarques: '' },
+  { id: 18, code: 'COD 1045', designation: 'Enceinte climatique temps réel', localisation: 'Salle Stabilité', periodicite: 'Annuelle', prestataire: 'QualityPlus', vi: 'NON', remarques: 'Enregistrement' },
+  { id: 19, code: 'COD 1046', designation: 'Enceinte climatique temps accélérée', localisation: 'Salle Stabilité', periodicite: 'Annuelle', prestataire: 'QualityPlus', vi: 'NON', remarques: 'Enregistrement continu' },
+  { id: 20, code: 'COD 1047', designation: 'Thermohygromètre Échantillothèque PF', localisation: 'Échantillothèque PF', periodicite: 'Annuelle', prestataire: 'QualityPlus', vi: 'NON', remarques: 'Enregistrement en continu' },
+  { id: 21, code: 'COD 1048', designation: 'Thermohygromètre Échantillothèque MP', localisation: 'Échantillothèque MP', periodicite: 'Annuelle', prestataire: 'QualityPlus', vi: 'NON', remarques: '' },
+  { id: 22, code: 'COD 1046b', designation: 'Thermohygromètre Échantillothèque DEV', localisation: 'Échantillothèque DEV', periodicite: 'Annuelle', prestataire: 'QualityPlus', vi: 'NON', remarques: 'Surveillance continue' },
+  { id: 23, code: 'COD 0986', designation: 'Sonde T° réfrigérateur', localisation: 'Échantillothèque DEV', periodicite: 'Annuelle', prestataire: 'QualityPlus', vi: 'NON', remarques: '' },
+  { id: 24, code: 'COD 0775-01', designation: 'Poids étalon 50g (1)', localisation: 'Salle de pesée', periodicite: 'Annuelle', prestataire: 'QualityPlus', vi: 'NON', remarques: 'Stockage écrin protecteur' },
+  { id: 25, code: 'COD 0775-02', designation: 'Poids étalon 50g (2)', localisation: 'Salle de pesée', periodicite: 'Annuelle', prestataire: 'QualityPlus', vi: 'NON', remarques: 'Stockage écrin protecteur' },
+  { id: 26, code: 'COD 0775-03', designation: 'Poids étalon 1g', localisation: 'Salle de pesée', periodicite: 'Annuelle', prestataire: 'QualityPlus', vi: 'NON', remarques: 'Stockage écrin protecteur' },
+  { id: 27, code: 'COD 0775-04', designation: 'Poids étalon 100mg (1)', localisation: 'Salle de pesée', periodicite: 'Annuelle', prestataire: 'QualityPlus', vi: 'NON', remarques: 'Manipulation avec pince' },
+  { id: 28, code: 'COD 0775-05', designation: 'Poids étalon 100mg (2)', localisation: 'Salle de pesée', periodicite: 'Annuelle', prestataire: 'QualityPlus', vi: 'NON', remarques: 'Manipulation avec pince' },
+  { id: 29, code: 'COD 1052', designation: 'Balance analytique RADWAG AS220', localisation: 'Salle de pesée', periodicite: 'Semestrielle + VI', prestataire: 'QualityPlus', vi: 'OUI', remarques: 'Vérification journalière poids étalon' },
+  { id: 30, code: 'COD 0916-02', designation: 'Thermohygromètre stockage réactifs', localisation: 'Stockage réactifs', periodicite: 'Annuelle', prestataire: 'QualityPlus', vi: 'NON', remarques: 'Surveillance quotidienne' },
+  { id: 31, code: 'COD —', designation: 'Titrateur Mettler Toledo EVA1', localisation: 'Salle PC 01', periodicite: 'Annuelle OQ', prestataire: 'Technicien interne', vi: 'NON', remarques: '' },
+];
+
+const initStatuts = [
+  { id: 1, code: 'COD 1052', designation: 'Balance analytique RADWAG AS220', localisation: 'Salle pesée', dateDernier: '2025-07-23', dateProchain: '2026-07-22', statut: 'conforme', certificat: 'B004-A051-25', organisme: 'QualiPlus', vi: 'OUI' },
+  { id: 2, code: 'COD 0999', designation: 'pH-mètre P611', localisation: 'Salle PC 01', dateDernier: '2025-07-23', dateProchain: '2026-07-22', statut: 'conforme', certificat: 'pH001-A051-25', organisme: 'QualiPlus', vi: 'OUI' },
+  { id: 3, code: 'COD 0741', designation: 'Conductivimètre S30 Seven Easy', localisation: 'Salle PC 01', dateDernier: '2025-07-23', dateProchain: '2026-07-22', statut: 'conforme', certificat: 'COND001-A051-25', organisme: 'QualiPlus', vi: 'OUI' },
+  { id: 4, code: 'COD 0757/PE', designation: 'Porteur échantillon HPLC 2050C', localisation: 'Salle PC 02', dateDernier: '2025-08-04', dateProchain: '2026-08-03', statut: 'conforme', certificat: 'T010-A051-25', organisme: 'QualiPlus', vi: 'NON' },
+  { id: 5, code: 'COD 0889', designation: 'Chaîne température colonne HPLC', localisation: 'Salle PC 02', dateDernier: '2025-08-04', dateProchain: '2026-08-03', statut: 'conforme', certificat: 'T011-A051-25', organisme: 'QualiPlus', vi: 'NON' },
+  { id: 6, code: 'COD 1049', designation: 'Thermohygromètre salle stabilité', localisation: 'Salle stabilité', dateDernier: '2025-08-05', dateProchain: '2026-08-04', statut: 'conforme', certificat: 'TH017-A051-25', organisme: 'QualiPlus', vi: 'NON' },
+  { id: 7, code: 'COD 1057', designation: 'Thermohygromètre Échantillothèque PF', localisation: 'Échantillothèque PF', dateDernier: '2025-08-05', dateProchain: '2026-08-04', statut: 'conforme', certificat: 'TH064-A051-25', organisme: 'QualiPlus', vi: 'NON' },
+  { id: 8, code: 'COD 1048', designation: 'Thermohygromètre Échantillothèque MP', localisation: 'Échantillothèque MP', dateDernier: '2025-08-05', dateProchain: '2026-08-04', statut: 'conforme', certificat: 'TH014-A051-25', organisme: 'QualiPlus', vi: 'NON' },
+  { id: 9, code: 'COD 1046', designation: 'Thermohygromètre Échantillothèque DEV', localisation: 'Échantillothèque DEV', dateDernier: '2025-08-05', dateProchain: '2026-08-04', statut: 'conforme', certificat: 'TH015-A051-25', organisme: 'QualiPlus', vi: 'NON' },
+  { id: 10, code: 'COD 0986', designation: 'Sonde T° réfrigérateur', localisation: 'Échantillothèque DEV', dateDernier: '2025-08-04', dateProchain: '2026-08-03', statut: 'conforme', certificat: 'T013-A051-25', organisme: 'QualiPlus', vi: 'NON' },
+  { id: 11, code: 'COD 1006-01', designation: 'Thermohygromètre salle PC 01', localisation: 'Salle PC 01', dateDernier: '2025-08-05', dateProchain: '2026-08-04', statut: 'conforme', certificat: 'TH020-A051-25', organisme: 'QualiPlus', vi: 'NON' },
+  { id: 12, code: 'COD 0915-02', designation: 'Thermohygromètre stockage réactifs', localisation: 'Stockage réactifs', dateDernier: '2025-08-05', dateProchain: '2026-08-04', statut: 'conforme', certificat: 'TH023-A051-25', organisme: 'QualiPlus', vi: 'NON' },
+  { id: 13, code: 'COD 1002', designation: 'Appareil point de fusion MPM-H3', localisation: 'Salle PC 02', dateDernier: '2025-08-04', dateProchain: '2026-08-03', statut: 'conforme', certificat: 'T015-A051-25', organisme: 'QualiPlus', vi: 'NON' },
+  { id: 14, code: 'COD 0964', designation: 'Chauffe-colonne', localisation: 'Salle PC 02', dateDernier: '2025-08-04', dateProchain: '2026-08-03', statut: 'conforme', certificat: 'T014-A051-25', organisme: 'QualiPlus', vi: 'NON' },
+  { id: 15, code: 'COD 0859', designation: 'Enceinte climatique Memmert (TR)', localisation: 'Salle stabilité', dateDernier: '', dateProchain: '', statut: 'conforme', certificat: '', organisme: 'QualiPlus', vi: 'NON' },
+  { id: 16, code: 'COD 0754', designation: 'Enceinte climatique Memmert (TA)', localisation: 'Salle stabilité', dateDernier: '2026-08-05', dateProchain: '2026-08-04', statut: 'conforme', certificat: 'TH003-A051-25', organisme: 'QualiPlus', vi: 'NON' },
+  { id: 17, code: 'COD 1045', designation: 'Enceinte climatique temps réel', localisation: 'Salle stabilité', dateDernier: '2025-08-04', dateProchain: '2026-08-03', statut: 'conforme', certificat: 'TH001-A051-25', organisme: 'QualiPlus', vi: 'NON' },
+  { id: 18, code: 'COD 1046', designation: 'Enceinte climatique temps accélérée', localisation: 'Salle stabilité', dateDernier: '2025-08-04', dateProchain: '2026-08-03', statut: 'conforme', certificat: 'TH002-A051-25', organisme: 'QualiPlus', vi: 'NON' },
+  { id: 19, code: 'COD 0885', designation: 'Étuve de séchage Memmert', localisation: 'Salle PC 01', dateDernier: '2025-07-29', dateProchain: '2026-07-28', statut: 'conforme', certificat: 'T002-A051-25', organisme: 'QualiPlus', vi: 'NON' },
+  { id: 20, code: 'COD 1001', designation: 'Four à moufle ELF 1100', localisation: 'Salle PC 02', dateDernier: '2025-08-04', dateProchain: '2026-08-03', statut: 'conforme', certificat: 'T012-A051-25', organisme: 'QualiPlus', vi: 'NON' },
+  { id: 21, code: 'COD 0911', designation: 'Thermomètres', localisation: 'Salle PC 01', dateDernier: '2025-08-05', dateProchain: '2026-08-04', statut: 'conforme', certificat: 'T021-A051-25', organisme: 'QualiPlus', vi: 'NON' },
+  { id: 22, code: 'COD 0954', designation: 'Pied à coulisse', localisation: 'Salle PC 01', dateDernier: '2025-08-04', dateProchain: '2026-08-03', statut: 'conforme', certificat: 'D001-A051-25', organisme: 'QualiPlus', vi: 'NON' },
+  { id: 23, code: 'COD 0756', designation: 'Hotte chimie PC01', localisation: 'Salle PC 01', dateDernier: '2025-08-06', dateProchain: '2026-08-05', statut: 'conforme', certificat: 'QP/RQHACOD0756', organisme: 'QualiPlus', vi: 'NON' },
+  { id: 24, code: 'COD 1010', designation: 'Hotte chimie (four à moufle)', localisation: 'Salle PC 02', dateDernier: '2025-08-06', dateProchain: '2026-08-05', statut: 'conforme', certificat: 'QP/RQHACOD1010', organisme: 'QualiPlus', vi: 'NON' },
+  { id: 25, code: 'COD 0775-01', designation: 'Poids étalon 50g (1)', localisation: 'Salle pesée', dateDernier: '2025-07-23', dateProchain: '2026-07-22', statut: 'conforme', certificat: 'M001-A051-25', organisme: 'QualiPlus', vi: 'NON' },
+  { id: 26, code: 'COD 0775-02', designation: 'Poids étalon 50g (2)', localisation: 'Salle pesée', dateDernier: '2025-07-23', dateProchain: '2026-07-22', statut: 'conforme', certificat: 'M002-A051-25', organisme: 'QualiPlus', vi: 'NON' },
+  { id: 27, code: 'COD 0775-03', designation: 'Poids étalon 1g', localisation: 'Salle pesée', dateDernier: '2025-07-23', dateProchain: '2026-07-22', statut: 'conforme', certificat: 'M003-A051-25', organisme: 'QualiPlus', vi: 'NON' },
+  { id: 28, code: 'COD 0775-04', designation: 'Poids étalon 100mg (1)', localisation: 'Salle pesée', dateDernier: '2025-07-23', dateProchain: '2026-07-22', statut: 'conforme', certificat: 'M004-A051-25', organisme: 'QualiPlus', vi: 'NON' },
+  { id: 29, code: 'COD 0775-05', designation: 'Poids étalon 100mg (2)', localisation: 'Salle pesée', dateDernier: '2025-07-23', dateProchain: '2026-07-22', statut: 'conforme', certificat: 'M005-A051-25', organisme: 'QualiPlus', vi: 'NON' },
+  { id: 30, code: 'COD 1031', designation: 'Thermohygromètre salle PC 02', localisation: 'Salle PC 02', dateDernier: '2025-08-05', dateProchain: '2026-08-04', statut: 'conforme', certificat: 'TH038-A051-25', organisme: 'QualiPlus', vi: 'NON' },
+];
+
+const initInterventions = [
+  { id: 1, date: '2025-07-23', code: 'COD 1052', designation: 'Balance analytique RADWAG AS220', type: 'étalonnage', datePlan: '2025-07-30', delais: 'OUI', resultat: 'CONFORME', obs: '' },
+  { id: 2, date: '', code: 'COD 0757', designation: 'HPLC 2050C', type: 'étalonnage', datePlan: '', delais: '', resultat: 'EN COURS', obs: '' },
+  { id: 3, date: '', code: 'COD 0889', designation: 'HPLC Shimadzu 20AT', type: 'qualification', datePlan: '', delais: '', resultat: '', obs: '' },
+  { id: 4, date: '', code: 'COD 0999', designation: 'pH-mètre P611', type: 'étalonnage', datePlan: '', delais: '', resultat: '', obs: '' },
+  { id: 5, date: '', code: 'COD 0741', designation: 'Conductivimètre S30', type: 'étalonnage', datePlan: '', delais: '', resultat: '', obs: '' },
+  { id: 6, date: '', code: 'COD 0859', designation: 'Enceinte climatique Memmert (TR)', type: 'étalonnage', datePlan: '', delais: '', resultat: '', obs: '' },
+  { id: 7, date: '', code: 'COD 0754', designation: 'Enceinte climatique Memmert (TA)', type: 'étalonnage', datePlan: '', delais: '', resultat: '', obs: '' },
+  { id: 8, date: '', code: 'COD 1045', designation: 'Enceinte climatique temps réel', type: 'étalonnage', datePlan: '', delais: '', resultat: '', obs: '' },
+  { id: 9, date: '', code: 'COD 1046', designation: 'Enceinte climatique temps accélérée', type: 'étalonnage', datePlan: '', delais: '', resultat: '', obs: '' },
+  { id: 10, date: '', code: 'COD 1049', designation: 'Thermohygromètre salle stabilité', type: 'étalonnage', datePlan: '', delais: '', resultat: '', obs: '' },
+];
+
+const initCalendrier = {
+  'COD 1052': { 1:'●semi', 7:'●semi', prestataire:'QualityPlus', statut:'✓' },
+  'COD 0999': { 7:'●', prestataire:'QualityPlus', statut:'✓' },
+  'COD 0757': { 7:'●', 8:'○', prestataire:'QualityPlus', statut:'✓' },
+  'COD 0889': { 12:'○', prestataire:'Technicien interne', statut:'✓' },
+  'COD 0741': { 7:'●', prestataire:'QualityPlus', statut:'✓' },
+  'COD —':    { 1:'○', prestataire:'Technicien interne', statut:'✓' },
+  'COD 0859': { 8:'●', prestataire:'QualityPlus', statut:'✓' },
+  'COD 0754': { 8:'●', prestataire:'QualityPlus', statut:'✓' },
+  'COD 1045': { 8:'●', prestataire:'QualityPlus', statut:'✓' },
+  'COD 1046': { 8:'●', prestataire:'QualityPlus', statut:'✓' },
+  'COD 0775-01': { 7:'●', prestataire:'QualityPlus', statut:'✓' },
+  'COD 0775-02': { 7:'●', prestataire:'QualityPlus', statut:'✓' },
+  'COD 0775-03': { 7:'●', prestataire:'QualityPlus', statut:'✓' },
+  'COD 0775-04': { 7:'●', prestataire:'QualityPlus', statut:'✓' },
+  'COD 0775-05': { 7:'●', prestataire:'QualityPlus', statut:'✓' },
+  'COD 0885':  { 8:'●', prestataire:'QualityPlus', statut:'✓' },
+  'COD 1001':  { 8:'●', prestataire:'QualityPlus', statut:'✓' },
+  'COD 1002':  { 8:'●', prestataire:'QualityPlus', statut:'✓' },
+  'COD 0964':  { 8:'●', prestataire:'QualityPlus', statut:'✓' },
+  'COD 0756':  { 8:'●', prestataire:'QualityPlus', statut:'✓' },
+  'COD 1010':  { 8:'●', prestataire:'QualityPlus', statut:'✓' },
+  'COD 1049':  { 8:'●', prestataire:'QualityPlus', statut:'✓' },
+  'COD 0986':  { 8:'●', prestataire:'QualityPlus', statut:'✓' },
+  'COD 1048':  { 8:'●', prestataire:'QualityPlus', statut:'✓' },
+  'COD 1006':  { 8:'●', prestataire:'QualityPlus', statut:'✓' },
+  'COD 1031':  { 8:'●', prestataire:'QualityPlus', statut:'✓' },
+  'COD 0911':  { 8:'●', prestataire:'QualityPlus', statut:'✓' },
+  'COD 0954':  { 8:'●', prestataire:'QualityPlus', statut:'✓' },
+  'COD 1047':  { 8:'●', prestataire:'QualityPlus', statut:'✓' },
+  'COD 1046b': { 8:'●', prestataire:'QualityPlus', statut:'✓' },
+  'COD 0916-02':{ 8:'●', prestataire:'QualityPlus', statut:'✓' },
+};
+
+// ═══════════════════════════════════════════════════════════════
+// STORAGE — Persist via window.storage
+// ═══════════════════════════════════════════════════════════════
+
+async function loadDB() {
+  try {
+    const r = await window.storage.get('lcq_db');
+    if (r && r.value) {
+      const saved = JSON.parse(r.value);
+      DB.instruments = saved.instruments || initInstruments;
+      DB.statuts = saved.statuts || initStatuts;
+      DB.interventions = saved.interventions || initInterventions;
+      DB.calendrier = saved.calendrier || initCalendrier;
+    } else {
+      DB.instruments = JSON.parse(JSON.stringify(initInstruments));
+      DB.statuts = JSON.parse(JSON.stringify(initStatuts));
+      DB.interventions = JSON.parse(JSON.stringify(initInterventions));
+      DB.calendrier = JSON.parse(JSON.stringify(initCalendrier));
+      await saveDB();
+    }
+  } catch(e) {
+    DB.instruments = JSON.parse(JSON.stringify(initInstruments));
+    DB.statuts = JSON.parse(JSON.stringify(initStatuts));
+    DB.interventions = JSON.parse(JSON.stringify(initInterventions));
+    DB.calendrier = JSON.parse(JSON.stringify(initCalendrier));
+  }
+}
+
+async function saveDB() {
+  try {
+    await window.storage.set('lcq_db', JSON.stringify(DB), true);
+  } catch(e) {
+    console.warn('Storage error', e);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════════
+
+const titles = {
+  dashboard: 'Tableau de Bord',
+  inventaire: 'Inventaire des Instruments',
+  statut: 'Statut Métrologique',
+  calendrier: "Plan Annuel d'Étalonnage",
+  interventions: 'Journal des Interventions',
+  rapports: 'Rapports & Alertes'
+};
+
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelector(`.nav-item[onclick="navigate('${page}')"]`).classList.add('active');
+  document.getElementById('pageTitle').textContent = titles[page];
+  renderPage(page);
+  window.scrollTo(0, 0);
+}
+
+function renderPage(page) {
+  if (page === 'dashboard') renderDashboard();
+  else if (page === 'inventaire') renderInventaire();
+  else if (page === 'statut') renderStatut();
+  else if (page === 'calendrier') renderCalendrier();
+  else if (page === 'interventions') renderInterventions();
+  else if (page === 'rapports') renderRapports();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════════
+
+const MOIS = ['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
+
+function daysUntil(dateStr) {
+  if (!dateStr) return null;
+  const d = new Date(dateStr);
+  const now = new Date();
+  return Math.ceil((d - now) / (1000*60*60*24));
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  const dt = new Date(d);
+  if (isNaN(dt)) return d;
+  return dt.toLocaleDateString('fr-FR');
+}
+
+function statutBadge(s) {
+  if (!s) return '<span class="badge badge-gray">—</span>';
+  const l = s.toLowerCase();
+  if (l === 'conforme') return `<span class="badge badge-green">✓ Conforme</span>`;
+  if (l === 'non conforme') return `<span class="badge badge-red">✗ Non conforme</span>`;
+  if (l === 'en attente') return `<span class="badge badge-amber">⚠ En attente</span>`;
+  if (l === 'hors service') return `<span class="badge badge-red">🔴 Hors service</span>`;
+  return `<span class="badge badge-gray">${s}</span>`;
+}
+
+function resultatBadge(r) {
+  if (!r) return '<span class="badge badge-gray">En attente</span>';
+  if (r === 'CONFORME') return '<span class="badge badge-green">✓ Conforme</span>';
+  if (r === 'EN COURS') return '<span class="badge badge-blue">⏳ En cours</span>';
+  if (r === 'NON CONFORME') return '<span class="badge badge-red">✗ Non conforme</span>';
+  return `<span class="badge badge-gray">${r}</span>`;
+}
+
+function urgencyBadge(days) {
+  if (days === null) return '';
+  if (days < 0) return '<span class="badge badge-red">⚠ Expiré</span>';
+  if (days < 30) return `<span class="badge badge-red">🔴 ${days}j</span>`;
+  if (days < 90) return `<span class="badge badge-amber">⚠ ${days}j</span>`;
+  return `<span class="badge badge-green">✓ ${days}j</span>`;
+}
+
+function calDotHTML(val) {
+  if (!val) return '';
+  const map = {
+    '●': `<span class="cal-dot dot-annual" title="Étalonnage annuel">●</span>`,
+    '●semi': `<span class="cal-dot dot-semi" title="Étalonnage semestriel">●</span>`,
+    '○': `<span class="cal-dot dot-oqpq" title="OQ/PQ">○</span>`,
+    '✓': `<span class="cal-dot dot-done" title="Réalisé">✓</span>`,
+    '⚠': `<span class="cal-dot dot-pending" title="En attente">⚠</span>`,
+    '✗': `<span class="cal-dot dot-missing" title="Non réalisé">✗</span>`,
+  };
+  return map[val] || `<span class="cal-dot">${val}</span>`;
+}
+
+function countAlerts() {
+  let n = 0;
+  const now = new Date();
+  DB.statuts.forEach(s => {
+    if (s.dateProchain) {
+      const d = daysUntil(s.dateProchain);
+      if (d !== null && d < 30) n++;
+    }
+    if (s.statut && s.statut.toLowerCase() === 'non conforme') n++;
+  });
+  document.getElementById('alertBadge').textContent = n;
+  document.getElementById('alertBadge').style.display = n > 0 ? '' : 'none';
+  return n;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════════════════
+
+function renderDashboard() {
+  const total = DB.instruments.length;
+  const conformes = DB.statuts.filter(s => s.statut === 'conforme').length;
+  const nonConformes = DB.statuts.filter(s => s.statut === 'non conforme').length;
+  const expiresBientot = DB.statuts.filter(s => {
+    const d = daysUntil(s.dateProchain);
+    return d !== null && d < 60 && d >= 0;
+  }).length;
+
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card blue">
+      <div class="stat-label">Total Instruments</div>
+      <div class="stat-value" style="color:var(--accent)">${total}</div>
+      <div class="stat-sub">instruments enregistrés</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Conformes</div>
+      <div class="stat-value" style="color:var(--green)">${conformes}</div>
+      <div class="stat-sub">${Math.round(conformes/Math.max(DB.statuts.length,1)*100)}% du parc étalonné</div>
+    </div>
+    <div class="stat-card amber">
+      <div class="stat-label">Expiration &lt; 60j</div>
+      <div class="stat-value" style="color:var(--amber)">${expiresBientot}</div>
+      <div class="stat-sub">à planifier rapidement</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-label">Non Conformes</div>
+      <div class="stat-value" style="color:var(--red)">${nonConformes}</div>
+      <div class="stat-sub">action requise</div>
+    </div>
+  `;
+
+  // Alerts
+  const alerts = DB.statuts.filter(s => {
+    const d = daysUntil(s.dateProchain);
+    return (d !== null && d < 30) || s.statut === 'non conforme';
+  });
+  let alertHTML = '';
+  alerts.slice(0, 5).forEach(s => {
+    const d = daysUntil(s.dateProchain);
+    let msg = '';
+    if (s.statut === 'non conforme') msg = `⚠️ <strong>${s.code} — ${s.designation}</strong> : statut NON CONFORME`;
+    else if (d < 0) msg = `🔴 <strong>${s.code} — ${s.designation}</strong> : étalonnage expiré depuis ${Math.abs(d)} jours`;
+    else msg = `🟡 <strong>${s.code} — ${s.designation}</strong> : étalonnage dans ${d} jours (${formatDate(s.dateProchain)})`;
+    const cls = s.statut === 'non conforme' || d < 0 ? 'alert-danger' : 'alert-warning';
+    alertHTML += `<div class="alert ${cls}">${msg}</div>`;
+  });
+  document.getElementById('alertsSection').innerHTML = alertHTML;
+
+  // Upcoming
+  const upcoming = [...DB.statuts]
+    .filter(s => s.dateProchain)
+    .sort((a,b) => new Date(a.dateProchain) - new Date(b.dateProchain))
+    .slice(0, 8);
+  document.getElementById('upcomingList').innerHTML = `
+    <table>
+      <thead><tr><th>Code</th><th>Instrument</th><th>Prochaine date</th><th>Délai</th></tr></thead>
+      <tbody>
+        ${upcoming.map(s => {
+          const d = daysUntil(s.dateProchain);
+          return `<tr>
+            <td class="code-cell">${s.code}</td>
+            <td>${s.designation}</td>
+            <td>${formatDate(s.dateProchain)}</td>
+            <td>${urgencyBadge(d)}</td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+  `;
+
+  // Recent interventions
+  const recent = [...DB.interventions].slice(-8).reverse();
+  document.getElementById('recentInterventions').innerHTML = `
+    <table>
+      <thead><tr><th>Code</th><th>Type</th><th>Date</th><th>Résultat</th></tr></thead>
+      <tbody>
+        ${recent.map(i => `<tr>
+          <td class="code-cell">${i.code}</td>
+          <td><span class="badge badge-blue">${i.type}</span></td>
+          <td>${formatDate(i.date) || '—'}</td>
+          <td>${resultatBadge(i.resultat)}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  `;
+
+  // Salle stats
+  const salles = {};
+  DB.instruments.forEach(i => {
+    if (!salles[i.localisation]) salles[i.localisation] = 0;
+    salles[i.localisation]++;
+  });
+  document.getElementById('salleStats').innerHTML = Object.entries(salles).map(([salle, count]) => `
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;">
+      <div style="font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">${salle}</div>
+      <div style="font-size:24px;font-weight:700;color:var(--accent)">${count}</div>
+      <div style="font-size:11px;color:var(--text-muted)">instrument${count>1?'s':''}</div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INVENTAIRE
+// ═══════════════════════════════════════════════════════════════
+
+function renderInventaire(search='', salle='') {
+  search = search || document.getElementById('searchInv')?.value || '';
+  salle = salle || document.getElementById('filtreSalle')?.value || '';
+
+  // Populate salle filter
+  const salles = [...new Set(DB.instruments.map(i => i.localisation))].sort();
+  const sf = document.getElementById('filtreSalle');
+  if (sf && sf.options.length <= 1) {
+    salles.forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; sf.appendChild(o); });
+  }
+
+  let data = DB.instruments;
+  if (search) data = data.filter(i => i.code.toLowerCase().includes(search.toLowerCase()) || i.designation.toLowerCase().includes(search.toLowerCase()));
+  if (salle) data = data.filter(i => i.localisation === salle);
+
+  document.getElementById('inventaireCount').textContent = `${data.length} instrument(s) trouvé(s)`;
+
+  const canEdit = currentRole === 'superviseur';
+  document.getElementById('btnAddInstrument').style.display = canEdit ? '' : 'none';
+
+  document.getElementById('inventaireTable').innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Code COD</th>
+          <th>Désignation</th>
+          <th>Localisation</th>
+          <th>Périodicité</th>
+          <th>Prestataire</th>
+          <th>VI Requise</th>
+          <th>Remarques</th>
+          ${canEdit ? '<th>Actions</th>' : ''}
+        </tr>
+      </thead>
+      <tbody>
+        ${data.map(i => `<tr>
+          <td class="code-cell" style="cursor:pointer;" onclick="showDetail(${i.id})">${i.code}</td>
+          <td style="font-weight:500;cursor:pointer;" onclick="showDetail(${i.id})">${i.designation}</td>
+          <td><span class="badge badge-gray">${i.localisation}</span></td>
+          <td>${i.periodicite || '—'}</td>
+          <td style="font-size:12px;">${i.prestataire || '—'}</td>
+          <td>${i.vi === 'OUI' ? '<span class="badge badge-amber">OUI</span>' : '<span class="badge badge-gray">NON</span>'}</td>
+          <td style="font-size:12px;color:var(--text-muted);max-width:200px;">${i.remarques || '—'}</td>
+          ${canEdit ? `<td>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-secondary btn-sm" onclick="editInstrument(${i.id})">✏️</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteInstrument(${i.id})">🗑️</button>
+            </div>
+          </td>` : ''}
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function filterInventaire(v) { renderInventaire(v, ''); }
+function filterInventaireSalle(v) { renderInventaire('', v); }
+
+// ═══════════════════════════════════════════════════════════════
+// STATUT MÉTROLOGIQUE
+// ═══════════════════════════════════════════════════════════════
+
+function renderStatut(search='') {
+  let data = DB.statuts;
+  if (search) data = data.filter(s => s.code.toLowerCase().includes(search.toLowerCase()) || s.designation.toLowerCase().includes(search.toLowerCase()));
+
+  const canEdit = currentRole === 'superviseur';
+  document.getElementById('statutTable').innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Désignation</th>
+          <th>Localisation</th>
+          <th>Dernier Étalonnage</th>
+          <th>Prochain Étalonnage</th>
+          <th>Délai</th>
+          <th>Statut</th>
+          <th>N° Certificat</th>
+          <th>Organisme</th>
+          <th>VI</th>
+          ${canEdit ? '<th>Actions</th>' : ''}
+        </tr>
+      </thead>
+      <tbody>
+        ${data.map(s => {
+          const d = daysUntil(s.dateProchain);
+          return `<tr>
+            <td class="code-cell">${s.code}</td>
+            <td style="font-weight:500;">${s.designation}</td>
+            <td style="font-size:12px;">${s.localisation}</td>
+            <td>${formatDate(s.dateDernier)}</td>
+            <td>${formatDate(s.dateProchain)}</td>
+            <td>${urgencyBadge(d)}</td>
+            <td>${statutBadge(s.statut)}</td>
+            <td><span style="font-family:'DM Mono',monospace;font-size:11px;">${s.certificat || '—'}</span></td>
+            <td>${s.organisme || '—'}</td>
+            <td>${s.vi === 'OUI' ? '<span class="badge badge-amber">OUI</span>' : '<span class="badge badge-gray">NON</span>'}</td>
+            ${canEdit ? `<td>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-secondary btn-sm" onclick="editStatut(${s.id})">✏️</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteStatut(${s.id})">🗑️</button>
+              </div>
+            </td>` : ''}
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function filterStatut(v) { renderStatut(v); }
+
+// ═══════════════════════════════════════════════════════════════
+// CALENDRIER
+// ═══════════════════════════════════════════════════════════════
+
+function renderCalendrier() {
+  const canEdit = currentRole === 'superviseur';
+  let html = `<div class="cal-grid">`;
+  // Header
+  html += `<div class="cal-header-cell" style="text-align:left;padding-left:12px;">Instrument</div>`;
+  MOIS.forEach((m, i) => {
+    const isCurrentMonth = (i+1) === new Date().getMonth()+1;
+    html += `<div class="cal-header-cell${isCurrentMonth?' current-month':''}">${m}</div>`;
+  });
+
+  DB.instruments.forEach(inst => {
+    const calData = DB.calendrier[inst.code] || {};
+    html += `<div class="cal-row-name" onclick="showDetail(${inst.id})" title="${inst.designation}">
+      <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--accent)">${inst.code}</span>
+      <span style="font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px;">${inst.designation}</span>
+    </div>`;
+    for (let m = 1; m <= 12; m++) {
+      const val = calData[m] || '';
+      const isCurrentMonth = m === new Date().getMonth()+1;
+      const clickAttr = canEdit ? `onclick="openCalModal('${inst.code.replace(/'/g,"\\'")}',${m},'${val}')"` : '';
+      html += `<div class="cal-cell${isCurrentMonth?' current-month':''}" ${clickAttr} title="${canEdit?'Cliquer pour modifier':''}">
+        ${calDotHTML(val)}
+      </div>`;
+    }
+  });
+
+  html += `</div>`;
+  document.getElementById('calendrierGrid').innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INTERVENTIONS
+// ═══════════════════════════════════════════════════════════════
+
+function renderInterventions(type='', result='') {
+  type = type || activeFilters.int_type || '';
+  result = result || activeFilters.int_result || '';
+
+  let data = DB.interventions;
+  if (type) data = data.filter(i => i.type === type);
+  if (result) data = data.filter(i => i.resultat === result);
+
+  const typeIcon = { 'étalonnage':'🔧', 'qualification':'📋', 'maintenance':'🛠️' };
+
+  document.getElementById('interventionsTable').innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>N°</th>
+          <th>Date</th>
+          <th>Code</th>
+          <th>Désignation</th>
+          <th>Type</th>
+          <th>Date Planifiée</th>
+          <th>Dans les Délais</th>
+          <th>Résultat</th>
+          <th>Observations</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${data.map((i,idx) => `<tr>
+          <td style="color:var(--text-muted);font-weight:600;">${idx+1}</td>
+          <td>${formatDate(i.date) || '—'}</td>
+          <td class="code-cell">${i.code}</td>
+          <td style="font-weight:500;">${i.designation}</td>
+          <td><span class="badge badge-blue">${typeIcon[i.type]||''} ${i.type}</span></td>
+          <td>${formatDate(i.datePlan) || '—'}</td>
+          <td>${i.delais === 'OUI' ? '<span class="badge badge-green">✓ OUI</span>' : i.delais === 'NON' ? '<span class="badge badge-red">✗ NON</span>' : '<span class="badge badge-gray">—</span>'}</td>
+          <td>${resultatBadge(i.resultat)}</td>
+          <td style="font-size:12px;color:var(--text-muted);max-width:160px;">${i.obs || '—'}</td>
+          <td>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-secondary btn-sm" onclick="editIntervention(${i.id})">✏️</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteIntervention(${i.id})">🗑️</button>
+            </div>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function filterInterventionsType(v) { activeFilters.int_type = v; renderInterventions(); }
+function filterInterventionsResult(v) { activeFilters.int_result = v; renderInterventions(); }
+
+// ═══════════════════════════════════════════════════════════════
+// RAPPORTS
+// ═══════════════════════════════════════════════════════════════
+
+function renderRapports() {
+  countAlerts();
+  // Alertes
+  const critiques = DB.statuts.filter(s => {
+    const d = daysUntil(s.dateProchain);
+    return (d !== null && d < 0) || s.statut === 'non conforme';
+  });
+  const warnings = DB.statuts.filter(s => {
+    const d = daysUntil(s.dateProchain);
+    return d !== null && d >= 0 && d < 60;
+  });
+
+  let alerteHTML = '';
+  if (critiques.length) {
+    alerteHTML += `<div class="alert alert-danger">🔴 <strong>${critiques.length} instrument(s) en situation critique</strong> : non conforme ou étalonnage expiré. Action immédiate requise.</div>`;
+  }
+  if (warnings.length) {
+    alerteHTML += `<div class="alert alert-warning">⚠️ <strong>${warnings.length} instrument(s)</strong> dont l'étalonnage expire dans moins de 60 jours.</div>`;
+  }
+  if (!critiques.length && !warnings.length) {
+    alerteHTML = `<div class="alert alert-info">✅ Aucune alerte critique. Tous les instruments sont dans les délais.</div>`;
+  }
+  document.getElementById('rapportAlertes').innerHTML = alerteHTML;
+
+  // Conformité par salle
+  const salleMap = {};
+  DB.statuts.forEach(s => {
+    if (!salleMap[s.localisation]) salleMap[s.localisation] = { total: 0, conformes: 0 };
+    salleMap[s.localisation].total++;
+    if (s.statut === 'conforme') salleMap[s.localisation].conformes++;
+  });
+  document.getElementById('conformiteSalle').innerHTML = Object.entries(salleMap).map(([salle, stats]) => {
+    const pct = Math.round(stats.conformes / stats.total * 100);
+    const color = pct >= 90 ? 'var(--green)' : pct >= 70 ? 'var(--amber)' : 'var(--red)';
+    return `<div style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+        <span style="font-size:12px;font-weight:600;">${salle}</span>
+        <span style="font-size:12px;color:var(--text-muted);">${stats.conformes}/${stats.total} — ${pct}%</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" style="width:${pct}%;background:${color};"></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Étalonnages par mois
+  const moisCount = new Array(12).fill(0);
+  Object.values(DB.calendrier).forEach(calData => {
+    for (let m = 1; m <= 12; m++) {
+      if (calData[m]) moisCount[m-1]++;
+    }
+  });
+  const maxCount = Math.max(...moisCount, 1);
+  document.getElementById('etal_mois').innerHTML = `
+    <div style="display:flex;align-items:flex-end;gap:6px;height:120px;">
+      ${moisCount.map((c, i) => {
+        const h = Math.round(c / maxCount * 100);
+        const color = (i+1) === new Date().getMonth()+1 ? 'var(--accent)' : 'var(--border)';
+        return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+          <div style="font-size:10px;color:var(--text-muted)">${c}</div>
+          <div style="width:100%;background:${color};height:${Math.max(h,4)}px;border-radius:4px 4px 0 0;"></div>
+          <div style="font-size:9px;color:var(--text-muted);font-weight:600;">${MOIS[i]}</div>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+
+  // VI Requise
+  const viList = DB.instruments.filter(i => i.vi === 'OUI');
+  document.getElementById('viRequiseTable').innerHTML = `
+    <table>
+      <thead><tr><th>Code</th><th>Désignation</th><th>Localisation</th><th>Périodicité</th><th>Remarques</th></tr></thead>
+      <tbody>
+        ${viList.map(i => `<tr>
+          <td class="code-cell">${i.code}</td>
+          <td style="font-weight:500;">${i.designation}</td>
+          <td>${i.localisation}</td>
+          <td>${i.periodicite}</td>
+          <td style="font-size:12px;color:var(--text-muted)">${i.remarques || '—'}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DETAIL INSTRUMENT
+// ═══════════════════════════════════════════════════════════════
+
+function showDetail(id) {
+  const inst = DB.instruments.find(i => i.id === id);
+  if (!inst) return;
+  const stat = DB.statuts.find(s => s.code === inst.code);
+  const ints = DB.interventions.filter(i => i.code === inst.code);
+  const calData = DB.calendrier[inst.code] || {};
+
+  document.getElementById('detailTitle').textContent = `🔬 ${inst.designation}`;
+  document.getElementById('detailBody').innerHTML = `
+    <div class="detail-grid">
+      <div class="detail-item"><div class="detail-item-label">Code COD</div><div class="detail-item-value" style="font-family:'DM Mono';color:var(--accent)">${inst.code}</div></div>
+      <div class="detail-item"><div class="detail-item-label">Localisation</div><div class="detail-item-value">${inst.localisation}</div></div>
+      <div class="detail-item"><div class="detail-item-label">Périodicité</div><div class="detail-item-value">${inst.periodicite}</div></div>
+      <div class="detail-item"><div class="detail-item-label">Prestataire</div><div class="detail-item-value">${inst.prestataire}</div></div>
+      <div class="detail-item"><div class="detail-item-label">VI Requise</div><div class="detail-item-value">${inst.vi === 'OUI' ? '<span class="badge badge-amber">OUI</span>' : '<span class="badge badge-gray">NON</span>'}</div></div>
+      ${stat ? `
+        <div class="detail-item"><div class="detail-item-label">Statut Métrologique</div><div class="detail-item-value">${statutBadge(stat.statut)}</div></div>
+        <div class="detail-item"><div class="detail-item-label">Dernier Étalonnage</div><div class="detail-item-value">${formatDate(stat.dateDernier)}</div></div>
+        <div class="detail-item"><div class="detail-item-label">Prochain Étalonnage</div><div class="detail-item-value">${formatDate(stat.dateProchain)} ${urgencyBadge(daysUntil(stat.dateProchain))}</div></div>
+        <div class="detail-item"><div class="detail-item-label">N° Certificat</div><div class="detail-item-value" style="font-family:'DM Mono';font-size:12px;">${stat.certificat || '—'}</div></div>
+        <div class="detail-item"><div class="detail-item-label">Organisme</div><div class="detail-item-value">${stat.organisme || '—'}</div></div>
+      ` : ''}
+    </div>
+    ${inst.remarques ? `<div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-bottom:16px;">
+      <div class="detail-item-label" style="margin-bottom:4px;">Remarques</div>
+      <div style="font-size:13px;">${inst.remarques}</div>
+    </div>` : ''}
+    ${ints.length ? `
+      <div style="margin-bottom:8px;font-weight:700;font-size:13px;">Historique d'interventions</div>
+      <table style="width:100%;font-size:12px;margin-bottom:16px;">
+        <thead><tr><th>Date</th><th>Type</th><th>Résultat</th><th>Obs</th></tr></thead>
+        <tbody>${ints.map(i => `<tr>
+          <td>${formatDate(i.date)||'—'}</td>
+          <td>${i.type}</td>
+          <td>${resultatBadge(i.resultat)}</td>
+          <td>${i.obs||'—'}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+    ` : ''}
+  `;
+  document.getElementById('detailEditBtn').onclick = () => { closeModal('modalDetail'); editInstrument(id); };
+  document.getElementById('detailEditBtn').style.display = currentRole === 'superviseur' ? '' : 'none';
+  openModal('modalDetail');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MODAL HELPERS
+// ═══════════════════════════════════════════════════════════════
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); editingId = null; }
+
+// ─── Instrument ───
+function openModalAddInstrument() {
+  editingId = null;
+  document.getElementById('modalInstrumentTitle').textContent = 'Ajouter un instrument';
+  ['code','designation','localisation','remarques'].forEach(f => document.getElementById('inp_'+f).value = '');
+  document.getElementById('inp_periodicite').value = 'Annuelle';
+  document.getElementById('inp_prestataire').value = '';
+  document.getElementById('inp_vi').value = 'NON';
+  openModal('modalInstrument');
+}
+
+function editInstrument(id) {
+  const inst = DB.instruments.find(i => i.id === id);
+  if (!inst) return;
+  editingId = id;
+  document.getElementById('modalInstrumentTitle').textContent = 'Modifier l\'instrument';
+  document.getElementById('inp_code').value = inst.code;
+  document.getElementById('inp_designation').value = inst.designation;
+  document.getElementById('inp_localisation').value = inst.localisation;
+  document.getElementById('inp_periodicite').value = inst.periodicite;
+  document.getElementById('inp_prestataire').value = inst.prestataire;
+  document.getElementById('inp_vi').value = inst.vi;
+  document.getElementById('inp_remarques').value = inst.remarques || '';
+  openModal('modalInstrument');
+}
+
+async function saveInstrument() {
+  const code = document.getElementById('inp_code').value.trim();
+  const designation = document.getElementById('inp_designation').value.trim();
+  if (!code || !designation) { toast('Veuillez remplir les champs obligatoires', 'error'); return; }
+  if (editingId) {
+    const i = DB.instruments.find(x => x.id === editingId);
+    Object.assign(i, { code, designation, localisation: document.getElementById('inp_localisation').value, periodicite: document.getElementById('inp_periodicite').value, prestataire: document.getElementById('inp_prestataire').value, vi: document.getElementById('inp_vi').value, remarques: document.getElementById('inp_remarques').value });
+    toast('Instrument modifié avec succès', 'success');
+  } else {
+    const newId = Math.max(0, ...DB.instruments.map(x=>x.id)) + 1;
+    DB.instruments.push({ id: newId, code, designation, localisation: document.getElementById('inp_localisation').value, periodicite: document.getElementById('inp_periodicite').value, prestataire: document.getElementById('inp_prestataire').value, vi: document.getElementById('inp_vi').value, remarques: document.getElementById('inp_remarques').value });
+    toast('Instrument ajouté avec succès', 'success');
+  }
+  await saveDB();
+  closeModal('modalInstrument');
+  renderInventaire();
+}
+
+async function deleteInstrument(id) {
+  if (!confirm('Supprimer cet instrument ?')) return;
+  DB.instruments = DB.instruments.filter(i => i.id !== id);
+  await saveDB();
+  renderInventaire();
+  toast('Instrument supprimé', 'warning');
+}
+
+// ─── Statut ───
+function openModalAddStatut() {
+  editingId = null;
+  document.getElementById('modalStatutTitle').textContent = 'Ajouter un statut métrologique';
+  const sel = document.getElementById('stat_code');
+  sel.innerHTML = '<option value="">-- Sélectionner --</option>';
+  DB.instruments.forEach(i => { const o = document.createElement('option'); o.value = i.code; o.textContent = `${i.code} — ${i.designation}`; sel.appendChild(o); });
+  ['stat_statut','stat_cert','stat_org'].forEach(f => document.getElementById(f).value = '');
+  document.getElementById('stat_dateD').value = '';
+  document.getElementById('stat_dateP').value = '';
+  document.getElementById('stat_vi').value = 'NON';
+  openModal('modalStatut');
+}
+
+function editStatut(id) {
+  const s = DB.statuts.find(x => x.id === id);
+  if (!s) return;
+  editingId = id;
+  document.getElementById('modalStatutTitle').textContent = 'Modifier le statut métrologique';
+  const sel = document.getElementById('stat_code');
+  sel.innerHTML = '';
+  DB.instruments.forEach(i => { const o = document.createElement('option'); o.value = i.code; o.textContent = `${i.code} — ${i.designation}`; sel.appendChild(o); });
+  sel.value = s.code;
+  document.getElementById('stat_statut').value = s.statut;
+  document.getElementById('stat_dateD').value = s.dateDernier;
+  document.getElementById('stat_dateP').value = s.dateProchain;
+  document.getElementById('stat_cert').value = s.certificat;
+  document.getElementById('stat_org').value = s.organisme;
+  document.getElementById('stat_vi').value = s.vi;
+  openModal('modalStatut');
+}
+
+async function saveStatut() {
+  const code = document.getElementById('stat_code').value;
+  if (!code) { toast('Sélectionner un instrument', 'error'); return; }
+  const inst = DB.instruments.find(i => i.code === code);
+  const data = {
+    code,
+    designation: inst ? inst.designation : '',
+    localisation: inst ? inst.localisation : '',
+    statut: document.getElementById('stat_statut').value,
+    dateDernier: document.getElementById('stat_dateD').value,
+    dateProchain: document.getElementById('stat_dateP').value,
+    certificat: document.getElementById('stat_cert').value,
+    organisme: document.getElementById('stat_org').value,
+    vi: document.getElementById('stat_vi').value
+  };
+  if (editingId) {
+    Object.assign(DB.statuts.find(x => x.id === editingId), data);
+    toast('Statut modifié', 'success');
+  } else {
+    data.id = Math.max(0, ...DB.statuts.map(x=>x.id)) + 1;
+    DB.statuts.push(data);
+    toast('Statut ajouté', 'success');
+  }
+  await saveDB();
+  closeModal('modalStatut');
+  renderStatut();
+  countAlerts();
+}
+
+async function deleteStatut(id) {
+  if (!confirm('Supprimer ce statut ?')) return;
+  DB.statuts = DB.statuts.filter(s => s.id !== id);
+  await saveDB();
+  renderStatut();
+  countAlerts();
+  toast('Statut supprimé', 'warning');
+}
+
+// ─── Intervention ───
+function openModalAddIntervention() {
+  editingId = null;
+  document.getElementById('modalInterventionTitle').textContent = 'Nouvelle intervention';
+  const sel = document.getElementById('int_code');
+  sel.innerHTML = '<option value="">-- Sélectionner --</option>';
+  DB.instruments.forEach(i => { const o = document.createElement('option'); o.value = i.code; o.textContent = `${i.code} — ${i.designation}`; sel.appendChild(o); });
+  document.getElementById('int_date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('int_datePlan').value = '';
+  document.getElementById('int_type').value = 'étalonnage';
+  document.getElementById('int_result').value = '';
+  document.getElementById('int_delais').value = '';
+  document.getElementById('int_obs').value = '';
+  openModal('modalIntervention');
+}
+
+function editIntervention(id) {
+  const i = DB.interventions.find(x => x.id === id);
+  if (!i) return;
+  editingId = id;
+  document.getElementById('modalInterventionTitle').textContent = 'Modifier l\'intervention';
+  const sel = document.getElementById('int_code');
+  sel.innerHTML = '';
+  DB.instruments.forEach(inst => { const o = document.createElement('option'); o.value = inst.code; o.textContent = `${inst.code} — ${inst.designation}`; sel.appendChild(o); });
+  sel.value = i.code;
+  document.getElementById('int_date').value = i.date;
+  document.getElementById('int_datePlan').value = i.datePlan;
+  document.getElementById('int_type').value = i.type;
+  document.getElementById('int_result').value = i.resultat;
+  document.getElementById('int_delais').value = i.delais;
+  document.getElementById('int_obs').value = i.obs;
+  openModal('modalIntervention');
+}
+
+async function saveIntervention() {
+  const code = document.getElementById('int_code').value;
+  if (!code) { toast('Sélectionner un instrument', 'error'); return; }
+  const inst = DB.instruments.find(i => i.code === code);
+  const data = {
+    code,
+    designation: inst ? inst.designation : '',
+    date: document.getElementById('int_date').value,
+    datePlan: document.getElementById('int_datePlan').value,
+    type: document.getElementById('int_type').value,
+    resultat: document.getElementById('int_result').value,
+    delais: document.getElementById('int_delais').value,
+    obs: document.getElementById('int_obs').value,
+  };
+  if (editingId) {
+    Object.assign(DB.interventions.find(x => x.id === editingId), data);
+    toast('Intervention modifiée', 'success');
+  } else {
+    data.id = Math.max(0, ...DB.interventions.map(x=>x.id)) + 1;
+    DB.interventions.push(data);
+    toast('Intervention enregistrée', 'success');
+  }
+  await saveDB();
+  closeModal('modalIntervention');
+  renderInterventions();
+}
+
+async function deleteIntervention(id) {
+  if (!confirm('Supprimer cette intervention ?')) return;
+  DB.interventions = DB.interventions.filter(i => i.id !== id);
+  await saveDB();
+  renderInterventions();
+  toast('Intervention supprimée', 'warning');
+}
+
+// ─── Calendar ───
+function openCalModal(code, mois, currentVal) {
+  currentCalCell = { code, mois };
+  document.getElementById('calModalTitle').textContent = `${code} — ${MOIS[mois-1]}`;
+  document.getElementById('calStatus').value = currentVal || '';
+  document.getElementById('calDate').value = '';
+  openModal('modalCal');
+}
+
+async function saveCalCell() {
+  const { code, mois } = currentCalCell;
+  if (!DB.calendrier[code]) DB.calendrier[code] = {};
+  const val = document.getElementById('calStatus').value;
+  if (val) DB.calendrier[code][mois] = val;
+  else delete DB.calendrier[code][mois];
+  await saveDB();
+  closeModal('modalCal');
+  renderCalendrier();
+  toast('Calendrier mis à jour', 'success');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ROLE
+// ═══════════════════════════════════════════════════════════════
+
+function changeRole(role) {
+  currentRole = role;
+  const isSup = role === 'superviseur';
+  document.getElementById('userAvatar').textContent = isSup ? 'S' : 'T';
+  document.getElementById('userName').textContent = isSup ? 'Superviseur' : 'Technicien';
+  document.getElementById('roleBadge').textContent = isSup ? 'SUPERVISEUR' : 'TECHNICIEN';
+  document.getElementById('roleBadge').className = 'role-badge ' + (isSup ? 'role-supervisor' : 'role-technician');
+  // Re-render current page
+  const activePage = document.querySelector('.page.active');
+  if (activePage) {
+    const pageId = activePage.id.replace('page-', '');
+    renderPage(pageId);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════════════
+
+function toast(msg, type='success') {
+  const icons = { success:'✓', error:'✕', warning:'⚠' };
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span>${icons[type]||'ℹ'}</span><span>${msg}</span>`;
+  document.getElementById('toastContainer').appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CLOSE ON OVERLAY CLICK
+// ═══════════════════════════════════════════════════════════════
+
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+
+async function init() {
+  await loadDB();
+  renderDashboard();
+  countAlerts();
+}
+
+init();
+</script>
+</body>
+</html>
